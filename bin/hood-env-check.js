@@ -9,6 +9,7 @@ Uso: node bin/hood-env-check.js [opções]
   --env ARQUIVO      Ambiente a conferir (padrão: .env)
   --strict           Falhar também com variáveis extras
   --json             Relatório JSON para scripts e pipelines
+  --allow-empty LISTA Permitir valores vazios nos nomes separados por vírgula
   --help             Mostrar esta ajuda
   --version          Mostrar versão
 
@@ -19,6 +20,11 @@ function options(args) {
   const result = {};
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
+    if (arg === '--allow-empty') {
+      if (!args[i + 1] || args[i + 1].startsWith('--')) throw new Error('Falta a lista de variáveis. Use --help.');
+      result.allowEmpty = [...(result.allowEmpty || []), ...args[++i].split(',').map((key) => key.trim())];
+      continue;
+    }
     if (arg === '--json') { result.json = true; continue; }
     if (arg === '--strict') { result.strict = true; continue; }
     if (arg === '--env' || arg === '--example') {
@@ -35,6 +41,7 @@ function report(result) {
   const lines = [`Hood Env Check — ${result.expectedCount} variáveis na referência`];
   if (result.missing.length) lines.push(`Faltando: ${result.missing.join(', ')}`);
   if (result.empty.length) lines.push(`Vazias: ${result.empty.join(', ')}`);
+  if (result.allowedEmpty.length) lines.push(`Vazias permitidas: ${result.allowedEmpty.join(', ')}`);
   if (result.extra.length) lines.push(`Extras: ${result.extra.join(', ')}`);
   for (const [source, label] of [['example', 'referência'], ['env', 'ambiente']]) {
     for (const duplicate of result.duplicates[source]) lines.push(`Duplicada na ${label}: ${duplicate.key} (linha ${duplicate.line})`);
@@ -48,7 +55,7 @@ function report(result) {
 try {
   const args = process.argv.slice(2);
   if (args.length === 1 && args[0] === '--help') console.log(HELP);
-  else if (args.length === 1 && args[0] === '--version') console.log('0.2.0');
+  else if (args.length === 1 && args[0] === '--version') console.log('0.3.0');
   else {
     const { json, ...config } = options(args);
     const result = await checkFiles(config);

@@ -1,6 +1,8 @@
 import { open } from 'node:fs/promises';
 import { parseEnvKeys } from './parser.js';
 
+const NAME = /^[A-Za-z_][A-Za-z0-9_]*$/;
+
 const MAX_BYTES = 2 * 1024 * 1024;
 
 async function readEnv(path, label) {
@@ -21,12 +23,20 @@ async function readEnv(path, label) {
   }
 }
 
-export function compareEnv(exampleText, envText, { strict = false } = {}) {
+export function compareEnv(exampleText, envText, { strict = false, allowEmpty = [] } = {}) {
+  if (!Array.isArray(allowEmpty) || allowEmpty.some((key) => typeof key !== 'string' || !NAME.test(key))) {
+    throw new Error('A lista de variáveis que aceitam vazio contém um nome inválido.');
+  }
   const example = parseEnvKeys(exampleText);
   const env = parseEnvKeys(envText);
   const expected = [...example.variables.keys()].sort();
+  const optional = new Set(allowEmpty);
+  if ([...optional].some((key) => !example.variables.has(key))) {
+    throw new Error('A lista de variáveis que aceitam vazio contém nome ausente na referência.');
+  }
   const missing = expected.filter((key) => !env.variables.has(key));
-  const empty = expected.filter((key) => env.variables.get(key)?.empty);
+  const empty = expected.filter((key) => env.variables.get(key)?.empty && !optional.has(key));
+  const allowedEmpty = expected.filter((key) => env.variables.get(key)?.empty && optional.has(key));
   const extra = [...env.variables.keys()].filter((key) => !example.variables.has(key)).sort();
   const syntax = {
     example: example.invalidLines,
@@ -39,14 +49,14 @@ export function compareEnv(exampleText, envText, { strict = false } = {}) {
     ok: !invalid && !mismatch,
     exitCode: invalid ? 2 : mismatch ? 1 : 0,
     expectedCount: expected.length,
-    missing, empty, extra, duplicates, syntax,
+    missing, empty, allowedEmpty, extra, duplicates, syntax,
   };
 }
 
-export async function checkFiles({ example = '.env.example', env = '.env', strict = false } = {}) {
+export async function checkFiles({ example = '.env.example', env = '.env', strict = false, allowEmpty = [] } = {}) {
   const [reference, actual] = await Promise.all([
     readEnv(example, 'o arquivo de referência'),
     readEnv(env, 'o arquivo de ambiente'),
   ]);
-  return compareEnv(reference, actual, { strict });
+  return compareEnv(reference, actual, { strict, allowEmpty });
 }

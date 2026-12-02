@@ -38,6 +38,7 @@ Depois de instalar a pasta com `npm install -g .`, o comando também fica dispon
 | `--example ARQUIVO` | Referência; padrão `.env.example` |
 | `--env ARQUIVO` | Arquivo a conferir; padrão `.env` |
 | `--strict` | Falhar também com variáveis extras |
+| `--allow-empty A,B` | Aceitar valores vazios nesses nomes, sem dispensar sua presença |
 | `--json` | Relatório JSON para scripts, sem valores |
 | `--help` | Ajuda |
 | `--version` | Versão |
@@ -49,6 +50,18 @@ Sem `--strict`, nomes extras são apenas informados. Uma referência sem variáv
 | `0` | Conferência concluída sem pendências |
 | `1` | Variáveis faltando, vazias, duplicadas ou extras no modo estrito |
 | `2` | Erro de leitura, sintaxe ou argumentos |
+
+## Variáveis que podem ficar vazias
+
+Se o aplicativo funciona sem SMTP configurado, declare essa exceção no comando:
+
+```sh
+hood-env-check --allow-empty SMTP_HOST,SMTP_PASSWORD
+```
+
+Os nomes ainda precisam existir na referência e no arquivo de ambiente. A opção permite somente o valor vazio: não ignora nomes ausentes, duplicatas, sintaxe inválida ou extras no modo estrito. Um nome desconhecido na lista é erro de uso, para não esconder uma configuração digitada incorretamente.
+
+É possível repetir a opção. A saída humana informa `Vazias permitidas`; o JSON inclui `allowedEmpty`, com os nomes que de fato estavam vazios e foram permitidos. Nenhum valor aparece no relatório.
 
 ## Saída para scripts
 

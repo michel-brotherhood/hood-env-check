@@ -150,7 +150,7 @@ test('arquivos acima de 2 MiB são rejeitados sem ecoar conteúdo', async () => 
 
 test('help e version não dependem de arquivos .env', () => {
   assert.equal(run('--help').status, 0);
-  assert.equal(run('--version').stdout.trim(), '0.2.0');
+  assert.equal(run('--version').stdout.trim(), '0.3.0');
 });
 
 test('argumentos inválidos retornam 2 sem ecoar valores inesperados', () => {
