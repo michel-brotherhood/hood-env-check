@@ -1,6 +1,6 @@
 {
   "name": "hood-env-check",
-  "version": "0.2.0",
+  "version": "0.3.0",
   "description": "Confere as chaves do .env antes do deploy, sem imprimir valores.",
   "type": "module",
   "bin": {
