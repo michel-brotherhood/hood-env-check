@@ -1,19 +1,37 @@
 {
   "name": "hood-env-check",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Confere as chaves do .env antes do deploy, sem imprimir valores.",
   "type": "module",
-  "bin": { "hood-env-check": "bin/hood-env-check.js" },
+  "bin": {
+    "hood-env-check": "bin/hood-env-check.js"
+  },
   "exports": "./src/check.js",
-  "files": ["bin/", "src/", "README.md", "LICENSE"],
-  "engines": { "node": ">=22" },
+  "files": [
+    "bin/",
+    "src/",
+    "README.md",
+    "LICENSE"
+  ],
+  "engines": {
+    "node": ">=22"
+  },
   "scripts": {
     "test": "node --test",
     "check": "node bin/hood-env-check.js --example examples/app.env.example --env examples/app.env",
     "pack:check": "npm pack --dry-run"
   },
-  "repository": { "type": "git", "url": "https://github.com/michel-brotherhood/hood-env-check.git" },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/michel-brotherhood/hood-env-check.git"
+  },
   "author": "Michel Brotherhood",
   "license": "MIT",
-  "keywords": ["dotenv", "environment", "cli", "deploy", "validation"]
+  "keywords": [
+    "dotenv",
+    "environment",
+    "cli",
+    "deploy",
+    "validation"
+  ]
 }

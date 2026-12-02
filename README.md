@@ -38,6 +38,7 @@ Depois de instalar a pasta com `npm install -g .`, o comando também fica dispon
 | `--example ARQUIVO` | Referência; padrão `.env.example` |
 | `--env ARQUIVO` | Arquivo a conferir; padrão `.env` |
 | `--strict` | Falhar também com variáveis extras |
+| `--json` | Relatório JSON para scripts, sem valores |
 | `--help` | Ajuda |
 | `--version` | Versão |
 
@@ -48,6 +49,14 @@ Sem `--strict`, nomes extras são apenas informados. Uma referência sem variáv
 | `0` | Conferência concluída sem pendências |
 | `1` | Variáveis faltando, vazias, duplicadas ou extras no modo estrito |
 | `2` | Erro de leitura, sintaxe ou argumentos |
+
+## Saída para scripts
+
+```sh
+node bin/hood-env-check.js --json --example examples/app.env.example --env examples/app.env
+```
+
+O relatório tem `schemaVersion: 1`, `ok`, `exitCode`, listas de nomes e números de linha. Erros de leitura e uso também produzem um único objeto JSON em stdout, com código de saída `2`. Nenhum valor é incluído. Os códigos de saída continuam valendo no modo JSON; uma divergência retorna `1` mesmo com um documento JSON válido.
 
 ## Antes do deploy
 

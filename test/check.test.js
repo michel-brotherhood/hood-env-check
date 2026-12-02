@@ -150,7 +150,7 @@ test('arquivos acima de 2 MiB são rejeitados sem ecoar conteúdo', async () => 
 
 test('help e version não dependem de arquivos .env', () => {
   assert.equal(run('--help').status, 0);
-  assert.equal(run('--version').stdout.trim(), '0.1.0');
+  assert.equal(run('--version').stdout.trim(), '0.2.0');
 });
 
 test('argumentos inválidos retornam 2 sem ecoar valores inesperados', () => {
@@ -158,5 +158,46 @@ test('argumentos inválidos retornam 2 sem ecoar valores inesperados', () => {
     const result = run(...args);
     assert.equal(result.status, 2);
     assert.equal((result.stdout + result.stderr).includes('desconhecido-secreto'), false);
+  }
+});
+
+
+test('JSON de sucesso é um documento válido, sem valores dos arquivos', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'hood-env-json-'));
+  try {
+    const example = join(dir, 'example'); const env = join(dir, 'env');
+    await writeFile(example, 'TOKEN='); await writeFile(env, 'TOKEN=valor-nao-publicar-123');
+    const result = run('--json', '--example', example, '--env', env);
+    assert.equal(result.status, 0);
+    const report = JSON.parse(result.stdout);
+    assert.equal(report.schemaVersion, 1); assert.equal(report.ok, true);
+    assert.equal(result.stderr, '');
+    assert.equal(result.stdout.includes('valor-nao-publicar-123'), false);
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('JSON de divergência preserva nomes, ordem e código de saída', async () => {
+  const dir = await mkdtemp(join(tmpdir(), 'hood-env-json-'));
+  try {
+    const example = join(dir, 'example'); const env = join(dir, 'env');
+    await writeFile(example, 'Z=\nA='); await writeFile(env, 'LOCAL=1');
+    const result = run('--json', '--strict', '--example', example, '--env', env);
+    const report = JSON.parse(result.stdout);
+    assert.equal(result.status, 1); assert.equal(report.exitCode, 1);
+    assert.deepEqual(report.missing, ['A', 'Z']); assert.deepEqual(report.extra, ['LOCAL']);
+    assert.equal(result.stderr, '');
+  } finally { await rm(dir, { recursive: true, force: true }); }
+});
+
+test('erros de leitura e argumentos também produzem JSON sem mensagens cruas do sistema', () => {
+  for (const args of [
+    ['--json', '--example', '/nao-exibir-este-caminho', '--env', '/outro-inexistente'],
+    ['--json', '--argumento-secreto'],
+  ]) {
+    const result = run(...args); const report = JSON.parse(result.stdout);
+    assert.equal(result.status, 2); assert.equal(report.ok, false); assert.equal(report.schemaVersion, 1);
+    assert.equal(result.stderr, '');
+    assert.equal(result.stdout.includes('nao-exibir-este-caminho'), false);
+    assert.equal(result.stdout.includes('argumento-secreto'), false);
   }
 });
